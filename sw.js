@@ -1,6 +1,6 @@
 // Offline support for Stuhfguzere.
 // After changing any file, bump VERSION so phones pick up the new copy.
-const VERSION = 'idea-box-v6';
+const VERSION = 'idea-box-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 

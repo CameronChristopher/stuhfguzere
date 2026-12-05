@@ -12,17 +12,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stuhfguzere">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#b9a3e6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2a2142" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7d531" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b2510" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a Swiss poster that happens to be a notebook — objective grid, loud colour, nothing ornamental.
    IDEA: a printed index: a 12-column grid, a tag register down the left, ideas as flat cards keyed by colour.
    PICTURE: huge flush-left title beside a yellow disc on a lavender field, with the composer set in the grid.
-   COLOUR and TYPE: lavender ground, sunflower yellow, leaf green, red-orange, maroon, black; Inter Tight 800 + Inter.
+   COLOUR and TYPE: sunflower yellow ground, lavender, leaf green, red-orange, maroon, black; Inter Tight 800 + Inter.
    LAYOUT: lavender band (title | composer), then register (3 cols) | board (9 cols); one column under 760px. */
-:root{color-scheme:light dark;--lav:light-dark(#b9a3e6,#2a2142);--bg:light-dark(#f6f4ef,#17121f);--card:light-dark(#fff,#221a31);--ink:light-dark(#141414,#f4f1ea);--mut:light-dark(#5f5a66,#a99fbd);--line:light-dark(#141414,#4a3f60);--yel:#f7d531;--grn:#3f9b6b;--red:#e8401c;--mar:#6e1c1c;--dark:#141414}
+:root{color-scheme:light dark;--lav:#b9a3e6;--bg:light-dark(#f6f4ef,#14120c);--card:light-dark(#fff,#24211a);--ink:light-dark(#141414,#f4f1ea);--mut:light-dark(#5f5a66,#b3ab92);--line:light-dark(#141414,#4a4433);--yel:light-dark(#f7d531,#2b2510);--grn:#3f9b6b;--red:#e8401c;--mar:#6e1c1c;--dark:#141414}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -38,43 +38,76 @@ button{cursor:pointer;min-height:44px;border-radius:0;border:2px solid var(--ink
 <body>
 
 <style>
-.top{background:var(--lav);padding:calc(28px + env(safe-area-inset-top)) 0 32px;border-bottom:3px solid var(--dark)}
-.top .g{position:relative}
-.ttl{grid-column:1/span 5;position:relative;z-index:1;container-type:inline-size;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:8px}
-.sun{position:absolute;z-index:0;right:max(5vw,16px);top:-8px;width:clamp(110px,13vw,170px);aspect-ratio:1;border-radius:50%;background:var(--yel)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--yel);padding:calc(8px + env(safe-area-inset-top)) max(5vw,16px) 8px;border-bottom:3px solid var(--dark)}
+.nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font:700 17px/1 "Inter Tight",Inter,sans-serif}
+.nav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;gap:10px}
+.nav .brand::before{content:"\2190";font-weight:500}
+.nav span{display:flex;gap:22px}
+.nav [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.statusbar{background:var(--yel);padding:0 max(5vw,16px)}
+.status{max-width:1240px;margin:0 auto;padding:12px 0 0;font-size:14px;font-weight:500}
+.status.warn{color:light-dark(var(--mar),var(--lav));font-weight:700}
+.status:empty{display:none}
+[hidden]{display:none!important}
+
+.home{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 1fr}
+.go{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:max(5vw,24px);padding-bottom:calc(max(5vw,24px) + env(safe-area-inset-bottom));color:var(--dark);text-decoration:none}
+.go b{position:relative;font:800 clamp(96px,19vw,280px)/.8 "Inter Tight",Inter,sans-serif;letter-spacing:-.055em}
+.go small{position:relative;font:500 clamp(16px,1.6vw,20px)/1.35 Inter,sans-serif;max-width:22em}
+.go.add{background:var(--red)}
+.go.look{background:var(--lav)}
+.go.add::before{content:"";position:absolute;right:-9vw;top:-9vw;width:34vw;aspect-ratio:1;border-radius:50%;background:var(--lav)}
+.go.look::before{content:"";position:absolute;right:6vw;top:6vw;width:12vw;aspect-ratio:1;border-radius:50%;background:var(--grn)}
+.go b{transition:transform .2s ease}.go:hover b{transform:translateX(.04em)}
+.go:focus-visible{outline:4px solid var(--dark);outline-offset:-10px}
+@media(max-width:760px){.home{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .go.add{padding-top:calc(24px + env(safe-area-inset-top))}.go.add::before{width:60vw;right:-16vw;top:-16vw}.go.look::before{width:22vw}}
+
+.addv{background:var(--yel);min-height:calc(100svh - 64px);padding:8px 0 calc(40px + env(safe-area-inset-bottom))}
+.addv .g{position:relative}
+.sun{position:absolute;z-index:0;right:max(5vw,16px);top:12px;width:clamp(96px,13vw,170px);aspect-ratio:1;border-radius:50%;background:var(--lav)}
 .sun::after{content:"";position:absolute;left:-22%;bottom:-6%;width:46%;aspect-ratio:1;border-radius:50%;background:var(--red)}
-h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Inter,sans-serif;font-size:clamp(40px,16.5cqi,96px);letter-spacing:-.045em;white-space:nowrap}
-.count{position:relative;margin:22px 0 0;font:500 17px/1.3 "Inter Tight",Inter,sans-serif;display:flex;gap:20px;flex-wrap:wrap}
-.count b{display:block;font:800 44px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
-.bk{display:flex;gap:8px;margin-top:auto;padding-top:22px}
-.bk button{min-height:40px;font-size:14px;border-color:var(--ink)}
-.comp{grid-column:6/-1;align-self:end;position:relative;z-index:1;background:var(--card);border-top:10px solid var(--red);display:grid;gap:14px;padding:18px}
-.comp textarea{width:100%;min-height:132px;resize:vertical;border:0;background:transparent;font:500 22px/1.35 "Inter Tight",Inter,sans-serif;outline:none;letter-spacing:-.01em}
+.vh{grid-column:1/-1;position:relative;z-index:1;margin:20px 0 0;font:800 clamp(56px,9vw,112px)/.9 "Inter Tight",Inter,sans-serif;letter-spacing:-.05em}
+.comp{grid-column:1/span 9;position:relative;z-index:1;margin-top:28px;background:var(--card);border-top:10px solid var(--red);display:grid;gap:14px;padding:18px}
+.comp textarea{width:100%;min-height:180px;resize:vertical;border:0;background:transparent;font:500 22px/1.35 "Inter Tight",Inter,sans-serif;outline:none;letter-spacing:-.01em}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tagbox,.combo{position:relative}
 .tagbox{flex:1 1 240px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px solid var(--ink);padding:6px 0;min-height:44px}
 .tagbox input{flex:1 1 120px;border:0;background:transparent;font-size:16px;outline:none;min-height:30px}
 .chip .x{all:unset;cursor:pointer;padding:0 2px;font-weight:800}
-.pri{background:var(--dark);color:var(--yel);border-color:var(--dark)}
+.pri{background:var(--dark);color:var(--lav);border-color:var(--dark)}
 .prev{position:relative;width:96px;height:96px;overflow:hidden}
 .prev img{width:100%;height:100%;object-fit:cover}
 .prev button{position:absolute;top:4px;right:4px;min-height:28px;padding:0 8px;font-size:13px;background:var(--card)}
-.drop{outline:4px solid var(--yel);outline-offset:4px}
-.status{grid-column:1/-1;margin:16px 0 0;font-size:14px;font-weight:500}
-.status.warn{color:light-dark(var(--mar),var(--yel));font-weight:700}
-.status:empty{display:none}
-@media(min-width:761px){.comp{margin-top:clamp(80px,8vw,104px)}}
-@media(max-width:760px){.ttl,.comp{grid-column:1/-1}.comp{margin-top:20px}.ttl{padding-top:74px}.sun{width:62px;top:0}.bk{flex-wrap:wrap;padding-top:16px}}
+.drop{outline:4px solid var(--lav);outline-offset:4px}
+.tdrop{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--dark);max-height:min(320px,45vh);overflow:auto}
+.tdrop li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 12px;cursor:pointer}
+.tdrop li[aria-selected=true],.tdrop li:hover{background:color-mix(in srgb,var(--yel) 45%,var(--card))}
+.tdrop .tn{font:500 14px "Inter Tight",Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.tdrop .nw{font-size:14px;font-weight:600;color:var(--mut);margin-right:auto}
+@media(max-width:760px){.comp{grid-column:1/-1}.sun{width:72px;top:16px}}
+
+.top{background:var(--yel);padding:24px 0 30px;border-bottom:3px solid var(--dark)}
+.ttl{grid-column:1/-1;container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{margin:0;font:800 clamp(56px,9vw,112px)/.9 "Inter Tight",Inter,sans-serif;letter-spacing:-.05em}
+.count{margin:0;font:500 17px/1.3 "Inter Tight",Inter,sans-serif;display:flex;gap:20px;flex-wrap:wrap}
+.count b{display:block;font:800 44px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
+.tools2{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:20px}
+.bk{display:flex;flex-wrap:wrap;gap:8px}
+.bk button{min-height:40px;font-size:14px;border-color:var(--ink)}
 </style>
-<header class="top">
+<nav class="nav" id="nav" hidden><a href="#" class="brand" aria-label="Stuhfguzere, back to start">Stuhfguzere</a><span><a href="#add" data-v="add">Add</a><a href="#look" data-v="look">Look</a></span></nav>
+<div class="statusbar" id="statusbar" hidden><p class="status" id="status" role="status"></p></div>
+
+<section class="home" id="homeV" aria-label="Start">
+  <a class="go add" href="#add"><b>Add</b><small>Write down a thought or drop in a picture.</small></a>
+  <a class="go look" href="#look"><b>Look</b><small id="homeCount">Browse everything you've saved.</small></a>
+</section>
+
+<section class="addv" id="addV" hidden aria-label="Add an idea">
   <div class="g">
     <div class="sun" aria-hidden="true"></div>
-    <div class="ttl">
-      <h1>Stuhfguzere</h1>
-      <p class="count" id="count"></p>
-      <p class="syncline" id="syncState">Sync is off</p>
-      <div class="bk"><button type="button" id="syncBtn"><span class="sdot" id="sdot"></span>Sync</button><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
-      <input type="file" id="impF" accept=".json,application/json" class="sr" aria-label="Restore from backup file"></div>
-    </div>
+    <h2 class="vh">Add</h2>
     <form class="comp" id="comp">
       <label for="txt" class="sr">New idea</label>
       <textarea id="txt" placeholder="What's the idea? Type, paste a link, or drop in an image."></textarea>
@@ -86,9 +119,20 @@ h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Int
       </div>
       <div id="cprev"></div>
     </form>
-    <p class="status" id="status" role="status"></p>
   </div>
-  <datalist id="tagList"></datalist>
+</section>
+<datalist id="tagList"></datalist>
+
+<div id="lookV" hidden>
+<header class="top">
+  <div class="g">
+    <div class="ttl"><h1>Look</h1><p class="count" id="count"></p></div>
+    <div class="tools2" id="tools2">
+      <div class="bk"><button type="button" id="syncBtn"><span class="sdot" id="sdot"></span>Sync</button><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
+      <input type="file" id="impF" accept=".json,application/json" class="sr" aria-label="Restore from backup file"></div>
+      <p class="syncline" id="syncState">Sync is off</p>
+    </div>
+  </div>
 </header>
 
 <style>
@@ -97,7 +141,7 @@ h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Int
 .idx h2,.board h2{margin:0 0 10px;font:700 15px/1.2 "Inter Tight",Inter,sans-serif;padding-bottom:8px;border-bottom:3px solid var(--ink)}
 #rail{display:grid}
 #rail button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--line);padding:0 6px;min-height:46px;text-align:left;font:700 16px/1.2 "Inter Tight",Inter,sans-serif}
-#rail button:hover{background:color-mix(in srgb,var(--lav) 40%,transparent)}
+#rail button:hover{background:color-mix(in srgb,var(--yel) 40%,transparent)}
 #rail button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #rail .chip{font-size:14px}
 #rail .n{font:500 15px/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;opacity:.7}
@@ -111,6 +155,10 @@ h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Int
 .grid{columns:250px;column-gap:20px}
 .card{break-inside:avoid;margin:0 0 20px;background:var(--card);border-top:8px solid var(--c,var(--ink));display:flex;flex-direction:column}
 .card img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover}
+.ph{position:relative;display:block;width:100%;padding:0;border:0;min-height:0;background:var(--line);cursor:zoom-in}
+.ph[aria-pressed=true]{cursor:zoom-out}
+.ph .d{position:absolute;inset:0;width:100%;height:100%;max-height:none;transition:opacity .35s ease}
+.ph[aria-pressed=true] .d{opacity:0}
 .cb{padding:14px 16px 12px;display:grid;gap:10px}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:500 18px/1.38 "Inter Tight",Inter,sans-serif;letter-spacing:-.005em}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -120,7 +168,7 @@ h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Int
 .acts button:hover{color:var(--ink)}
 .ed textarea,.ed input{width:100%;border:2px solid var(--ink);background:var(--bg);padding:8px;font-size:16px}
 .ed .acts button{border:2px solid var(--ink);text-decoration:none;color:var(--ink);margin-right:8px}
-.ed .acts .pri{color:var(--yel)}
+.ed .acts .pri{color:var(--lav)}
 .empty{padding:56px 0;border-top:3px solid var(--ink)}
 .empty b{display:block;font:800 clamp(30px,5vw,46px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-bottom:8px}
 .more{display:block;margin:8px 0 0}.more[hidden]{display:none}
@@ -144,15 +192,16 @@ h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Int
     <button class="more" id="more" hidden>Show more</button>
   </section>
 </main>
+</div>
 
 <style>
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;z-index:9;white-space:nowrap}
-.toast button{min-height:36px;color:var(--yel);border-color:var(--yel)}
+.toast button{min-height:36px;color:var(--lav);border-color:var(--lav)}
 </style>
 <style>
-.syncline{position:relative;margin:10px 0 0;font-size:14px;font-weight:500}
+.syncline{margin:0;font-size:14px;font-weight:500}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:7px;vertical-align:1px}
-.sdot.on{background:var(--grn)}.sdot.busy{background:var(--yel)}.sdot.err{background:var(--red)}
+.sdot.on{background:var(--grn)}.sdot.busy{background:var(--lav)}.sdot.err{background:var(--red)}
 dialog{border:0;border-top:10px solid var(--grn);padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgb(20 20 20/.55)}
 .dlg{padding:22px;display:grid;gap:14px}
@@ -160,7 +209,7 @@ dialog::backdrop{background:rgb(20 20 20/.55)}
 .dlg p{margin:0}
 .dlg label{display:grid;gap:4px;font:700 14px "Inter Tight",Inter,sans-serif}
 .dlg input{min-height:44px;border:0;border-bottom:2px solid var(--ink);background:transparent;font:16px Inter,system-ui,sans-serif;padding:0 2px;outline:none}
-.dlg .msg{font-size:14px;font-weight:600;color:light-dark(var(--mar),var(--yel))}
+.dlg .msg{font-size:14px;font-weight:600;color:light-dark(var(--mar),var(--lav))}
 .dlg .msg:empty{display:none}
 .dlg small{color:var(--mut)}
 </style>
@@ -173,6 +222,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAL=['#e8401c','#f7d531','#3f9b6b','#9b7be0','#f28a2e','#7cc48a','#f27ba5','#5fb4d9'];
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+/* ---------- duotone (display only; tap a photo for full colour) ---------- */
+const revealed=new Set();
+const duoId=t=>'duo-'+(t?hue(t):'#b9a3e6').slice(1);
+(()=>{const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),dk=20/255;
+  const fs=[...PAL,'#b9a3e6'].map(c=>{const l=hex(c);return `<filter id="duo-${c.slice(1)}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer>${['R','G','B'].map((k,i)=>`<feFunc${k} type="table" tableValues="${dk.toFixed(3)} ${l[i].toFixed(3)}"/>`).join('')}</feComponentTransfer></filter>`}).join('');
+  document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${fs}</defs></svg>`)})();
+const photo=(src,alt,t,id)=>{const on=revealed.has(id);return `<button type="button" class="ph" data-ph="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Show in duotone':'Show in full colour'}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><img class="d" src="${esc(src)}" alt="" style="filter:url(#${duoId(t)})"></button>`};
+/* ---------- end duotone ---------- */
+
 const chip=(t,x)=>`<span class="chip" style="--h:${hue(t)}">${esc(t)}${x?`<button type="button" class="x" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">×</button>`:''}</span>`;
 const normTag=t=>t.trim().toLowerCase().replace(/^#/,'').replace(/\s+/g,' ').slice(0,40);
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -221,7 +279,7 @@ function imgSrc(it){if(!(it.image instanceof Blob))return'';let u=urls.get(it.id
   if(!u||u.b!==it.image){if(u)URL.revokeObjectURL(u.u);u={b:it.image,u:URL.createObjectURL(it.image)};urls.set(it.id,u)}return u.u}
 
 /* ---------- composer ---------- */
-function drawCTags(){$('#ctags').querySelectorAll('.chip').forEach(n=>n.remove());$('#ctagIn').insertAdjacentHTML('beforebegin',cTags.map(t=>chip(t,1)).join(''))}
+function drawCTags(){$('#ctags').querySelectorAll(':scope>.chip').forEach(n=>n.remove());$('#ctagIn').insertAdjacentHTML('beforebegin',cTags.map(t=>chip(t,1)).join(''))}
 function addCTag(raw){raw.split(',').map(normTag).filter(Boolean).forEach(t=>{if(!cTags.includes(t))cTags.push(t)});drawCTags()}
 $('#ctagIn').addEventListener('keydown',e=>{const v=e.target.value;
   if((e.key==='Enter'||e.key===',')&&v.trim()){e.preventDefault();addCTag(v);e.target.value=''}
@@ -230,7 +288,7 @@ $('#ctagIn').addEventListener('keydown',e=>{const v=e.target.value;
   else if(e.key==='Backspace'&&!v&&cTags.length){cTags.pop();drawCTags()}});
 $('#ctagIn').addEventListener('change',e=>{if(e.target.value.trim()){addCTag(e.target.value);e.target.value=''}});
 $('#ctags').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r){cTags=cTags.filter(t=>t!==r);drawCTags()}});
-function setCImg(f){cImg=f;$('#cprev').innerHTML=f?`<div class="prev"><img alt="Attached image" src="${URL.createObjectURL(f)}"><button type="button" id="rmImg">Remove</button></div>`:''}
+function setCImg(f){cImg=f;$('#cprev').innerHTML=f?`<div class="prev"><img alt="Attached image" style="filter:url(#duo-b9a3e6)" src="${URL.createObjectURL(f)}"><button type="button" id="rmImg">Remove</button></div>`:''}
 $('#cprev').addEventListener('click',e=>{if(e.target.id==='rmImg')setCImg(null)});
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{if(e.target.files[0])setCImg(e.target.files[0]);e.target.value=''};
@@ -250,9 +308,46 @@ async function submit(){
     const item={id:newId(),kind:cImg?'image':'text',text,tags:[...cTags],created:Date.now()};
     if(cImg)Object.assign(item,await storeImage(cImg));
     await put(item);
-    $('#txt').value='';cTags=[];drawCTags();setCImg(null);$('#txt').focus();
+    $('#txt').value='';cTags=[];drawCTags();setCImg(null);$('#txt').focus();toast('Idea saved');
   }catch(e){}finally{btn.disabled=false;btn.textContent='Save idea'}
 }
+
+/* ---------- tag suggestions ---------- */
+function tagStats(){const c={};ideas.forEach(it=>(it.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).map(t=>[t,c[t]])}
+function tagCombo(input,{query,pick,taken}){
+  const ul=document.createElement('ul');ul.className='tdrop';ul.id=input.id+'-opts';ul.setAttribute('role','listbox');ul.setAttribute('aria-label','Tag suggestions');ul.hidden=true;
+  input.closest('.combo,.tagbox').append(ul);
+  input.removeAttribute('list');input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',ul.id);input.setAttribute('aria-expanded','false');
+  let opts=[],act=-1,typed=false;
+  const close=()=>{ul.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');act=-1};
+  const draw=()=>{const q=normTag(query()),have=new Set(taken());
+    const list=tagStats().filter(([t])=>!have.has(t)&&(!q||t.includes(q))).sort((a,b)=>(b[0].startsWith(q)?1:0)-(a[0].startsWith(q)?1:0)).slice(0,8);
+    opts=list.map(([t,n])=>({t,n}));if(q&&!list.some(([t])=>t===q)&&!have.has(q))opts.push({t:q,nw:true});
+    if(!opts.length)return close();
+    if(typed){act=q?(opts[0].t.startsWith(q)?0:opts.length-1):-1;typed=false}
+    act=Math.min(act,opts.length-1);
+    ul.innerHTML=opts.map((o,i)=>`<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="${i===act}">${o.nw?`<span class="nw">Add new tag</span><span class="chip" style="--h:${hue(o.t)}">${esc(o.t)}</span>`:`<span class="chip" style="--h:${hue(o.t)}">${esc(o.t)}</span><span class="tn">${o.n}</span>`}</li>`).join('');
+    ul.hidden=false;input.setAttribute('aria-expanded','true');
+    if(act>=0){input.setAttribute('aria-activedescendant',ul.id+'-'+act);const li=ul.children[act];li&&li.scrollIntoView({block:'nearest'})}else input.removeAttribute('aria-activedescendant')};
+  const choose=i=>{const o=opts[i];if(!o)return;pick(o.t);close()};
+  input.addEventListener('focus',()=>{act=-1;draw()});
+  input.addEventListener('click',()=>{if(ul.hidden){act=-1;draw()}});
+  input.addEventListener('input',()=>{typed=true;draw()});
+  input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==input)close()},150));
+  input.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();if(ul.hidden){act=-1;draw()}act=Math.min(act+1,opts.length-1);draw()}
+    else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(act-1,-1);draw()}
+    else if(e.key==='Escape'&&!ul.hidden){e.preventDefault();e.stopImmediatePropagation();close()}
+    else if(e.key==='Enter'&&!ul.hidden&&act>=0&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();choose(act)}
+  },true);
+  ul.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();choose(+li.dataset.i)});
+}
+tagCombo($('#ctagIn'),{query:()=>$('#ctagIn').value,taken:()=>cTags,
+  pick:t=>{if(!cTags.includes(t))cTags.push(t);$('#ctagIn').value='';drawCTags();$('#ctagIn').focus()}});
+function editCombo(){const g=$('#eG');if(!g)return;
+  tagCombo(g,{query:()=>g.value.split(',').pop(),taken:()=>g.value.split(',').slice(0,-1).map(normTag).filter(Boolean),
+    pick:t=>{const p=g.value.split(',').slice(0,-1).map(x=>x.trim()).filter(Boolean);g.value=[...p,t].join(', ')+', ';g.focus()}})}
+/* ---------- end tag suggestions ---------- */
 
 /* ---------- board ---------- */
 function filtered(){const q=st.q.toLowerCase();return ideas.filter(it=>
@@ -263,14 +358,15 @@ function render(){
   const counts={};let untagged=0;ideas.forEach(it=>{(it.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1);if(!(it.tags||[]).length)untagged++});
   const tags=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
   if(st.tag&&!counts[st.tag])st.tag=null;
-  $('#count').innerHTML=ideas.length?`<span><b>${ideas.length}</b>idea${ideas.length>1?'s':''}</span><span><b>${tags.length}</b>tag${tags.length===1?'':'s'}</span>`:'Toss in a thought or a picture.';
+  $('#homeCount').textContent=ideas.length?`${ideas.length} idea${ideas.length>1?'s':''} saved, ${tags.length} tag${tags.length===1?'':'s'}.`:'Nothing saved yet.';
+  $('#count').innerHTML=ideas.length?`<span><b>${ideas.length}</b>idea${ideas.length>1?'s':''}</span><span><b>${tags.length}</b>tag${tags.length===1?'':'s'}</span>`:'';
   $('#tagList').innerHTML=tags.map(t=>`<option value="${esc(t)}">`).join('');
   $('#rail').innerHTML=`<button data-t="*" aria-pressed="${st.tag===null}">All<span class="n">${ideas.length}</span></button>`+
     tags.map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.tag===t}"><span class="chip" style="--h:${hue(t)}">${esc(t)}</span><span class="n">${counts[t]}</span></button>`).join('')+
     (untagged?`<button data-t="" aria-pressed="${st.tag===''}">Untagged<span class="n">${untagged}</span></button>`:'');
   const list=filtered();
   $('#grid').innerHTML=list.length?list.slice(0,st.shown).map(card).join(''):
-    `<div class="empty"><b>${ideas.length?'Nothing matches':'Your box is empty'}</b>${ideas.length?'Try another tag or search.':'Write your first idea at the top.'}</div>`;
+    `<div class="empty"><b>${ideas.length?'Nothing matches':'Your box is empty'}</b>${ideas.length?'Try another tag or search.':'Tap Add to write your first idea.'}</div>`;
   $('#grid').style.columns=list.length?'':'auto';
   $('#more').hidden=list.length<=st.shown;
 }
@@ -278,11 +374,11 @@ function card(it){
   const tags=(it.tags||[]).map(t=>`<button type="button" class="chip" style="--h:${hue(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   if(editing===it.id)return `<article class="card ed" data-id="${esc(it.id)}"><div class="cb">
     <label class="sr" for="eT">Text</label><textarea id="eT" rows="4">${esc(it.text)}</textarea>
-    <label class="sr" for="eG">Tags</label><input id="eG" list="tagList" value="${esc((it.tags||[]).join(', '))}" placeholder="tags, comma separated">
+    <label class="sr" for="eG">Tags</label><div class="combo"><input id="eG" value="${esc((it.tags||[]).join(', '))}" placeholder="tags, comma separated"></div>
     <div class="acts"><button class="pri" data-a="saveEd">Save</button><button data-a="cancel">Cancel</button></div></div></article>`;
   const src=it.kind==='image'?imgSrc(it):'';
   const c0=(it.tags||[])[0];
-  return `<article class="card" data-id="${esc(it.id)}"${c0?` style="--c:${hue(c0)}"`:''}>${src?`<img src="${esc(src)}" alt="${esc(it.text||'Saved image')}" loading="lazy">`:''}
+  return `<article class="card" data-id="${esc(it.id)}"${c0?` style="--c:${hue(c0)}"`:''}>${src?photo(src,it.text||'Saved image',c0,it.id):''}
    <div class="cb">${it.text?`<p class="txt">${esc(it.text)}</p>`:''}
    <div class="meta">${tags}</div>
    <div class="meta"><span class="when">${fmt(it.created)}</span>
@@ -297,9 +393,11 @@ let toastT;
 function toast(msg,undo){clearTimeout(toastT);$('#toast').innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}</div>`;
   if(undo)$('#undo').onclick=()=>{undo();$('#toast').innerHTML=''};toastT=setTimeout(()=>$('#toast').innerHTML='',6000)}
 $('#grid').addEventListener('click',async e=>{
+  const ph=e.target.closest('.ph');if(ph){const id=ph.dataset.ph,on=!revealed.has(id);on?revealed.add(id):revealed.delete(id);
+    ph.setAttribute('aria-pressed',on);ph.setAttribute('aria-label',on?'Show in duotone':'Show in full colour');return}
   const t=e.target.closest('[data-t]');if(t){st.tag=t.dataset.t;render();window.scrollTo({top:0});return}
   const a=e.target.closest('[data-a]');if(!a)return;const id=a.closest('.card').dataset.id;const it=ideas.find(x=>x.id===id);if(!it)return;
-  if(a.dataset.a==='edit'){editing=id;render();$('#eT').focus()}
+  if(a.dataset.a==='edit'){editing=id;render();editCombo();$('#eT').focus()}
   else if(a.dataset.a==='cancel'){editing=null;render()}
   else if(a.dataset.a==='saveEd'){const n={...it,text:$('#eT').value.trim(),tags:[...new Set($('#eG').value.split(',').map(normTag).filter(Boolean))]};editing=null;try{await put(n)}catch(_){};render()}
   else if(a.dataset.a==='del'){try{await del(id);toast('Idea deleted',()=>put({...it,imgDirty:!!it.image}))}catch(_){setStatus('Couldn’t delete. Try again.',true)}}
@@ -424,6 +522,16 @@ $('#syncForm').addEventListener('click',async e=>{const id=e.target.id;if(!['sIn
     sbUser=r.data.user;$('#syncDlg').close();toast('Sync is on');sync();
   }catch(err){e.target.disabled=false;say(errMsg(err))}
 });
+
+/* ---------- views: start (Add | Look), add, look ---------- */
+function route(){const h=location.hash.slice(1),v=h==='add'||h==='look'?h:'home';
+  $('#homeV').hidden=v!=='home';$('#addV').hidden=v!=='add';$('#lookV').hidden=v!=='look';
+  $('#nav').hidden=$('#statusbar').hidden=v==='home';
+  document.querySelectorAll('#nav [data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  window.scrollTo(0,0);if(v==='add')setTimeout(()=>$('#txt').focus(),60)}
+addEventListener('hashchange',route);
+if(location.hash.length>1){try{location.replace('#')}catch(_){}}
+route();
 
 /* ---------- start ---------- */
 render();drawCTags();
