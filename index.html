@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Idea Box</title>
+<title>Stuhfguzere</title>
 <meta name="description" content="A private place for quick ideas, tagged.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ideas">
+<meta name="apple-mobile-web-app-title" content="Stuhfguzere">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#b9a3e6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2a2142" media="(prefers-color-scheme: dark)">
@@ -39,15 +39,16 @@ button{cursor:pointer;min-height:44px;border-radius:0;border:2px solid var(--ink
 
 <style>
 .top{background:var(--lav);padding:calc(28px + env(safe-area-inset-top)) 0 32px;border-bottom:3px solid var(--dark)}
-.ttl{grid-column:1/span 5;position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:8px}
-.sun{position:absolute;right:0;top:4px;width:clamp(84px,13vw,168px);aspect-ratio:1;border-radius:50%;background:var(--yel)}
+.top .g{position:relative}
+.ttl{grid-column:1/span 5;position:relative;z-index:1;container-type:inline-size;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:8px}
+.sun{position:absolute;z-index:0;right:max(5vw,16px);top:-8px;width:clamp(110px,13vw,170px);aspect-ratio:1;border-radius:50%;background:var(--yel)}
 .sun::after{content:"";position:absolute;left:-22%;bottom:-6%;width:46%;aspect-ratio:1;border-radius:50%;background:var(--red)}
-h1{position:relative;margin:0;font:800 clamp(64px,11vw,132px)/.86 "Inter Tight",Inter,sans-serif;letter-spacing:-.045em}
+h1{position:relative;margin:0;font:800 clamp(40px,7vw,96px)/.9 "Inter Tight",Inter,sans-serif;font-size:clamp(40px,16.5cqi,96px);letter-spacing:-.045em;white-space:nowrap}
 .count{position:relative;margin:22px 0 0;font:500 17px/1.3 "Inter Tight",Inter,sans-serif;display:flex;gap:20px;flex-wrap:wrap}
 .count b{display:block;font:800 44px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
 .bk{display:flex;gap:8px;margin-top:auto;padding-top:22px}
 .bk button{min-height:40px;font-size:14px;border-color:var(--ink)}
-.comp{grid-column:6/-1;align-self:end;background:var(--card);border-top:10px solid var(--red);display:grid;gap:14px;padding:18px}
+.comp{grid-column:6/-1;align-self:end;position:relative;z-index:1;background:var(--card);border-top:10px solid var(--red);display:grid;gap:14px;padding:18px}
 .comp textarea{width:100%;min-height:132px;resize:vertical;border:0;background:transparent;font:500 22px/1.35 "Inter Tight",Inter,sans-serif;outline:none;letter-spacing:-.01em}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tagbox{flex:1 1 240px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px solid var(--ink);padding:6px 0;min-height:44px}
@@ -61,13 +62,14 @@ h1{position:relative;margin:0;font:800 clamp(64px,11vw,132px)/.86 "Inter Tight",
 .status{grid-column:1/-1;margin:16px 0 0;font-size:14px;font-weight:500}
 .status.warn{color:light-dark(var(--mar),var(--yel));font-weight:700}
 .status:empty{display:none}
-@media(max-width:760px){.ttl,.comp{grid-column:1/-1}.comp{margin-top:20px}.bk{flex-wrap:wrap;padding-top:16px}.sun{top:0}}
+@media(min-width:761px){.comp{margin-top:clamp(80px,8vw,104px)}}
+@media(max-width:760px){.ttl,.comp{grid-column:1/-1}.comp{margin-top:20px}.ttl{padding-top:74px}.sun{width:62px;top:0}.bk{flex-wrap:wrap;padding-top:16px}}
 </style>
 <header class="top">
   <div class="g">
+    <div class="sun" aria-hidden="true"></div>
     <div class="ttl">
-      <div class="sun" aria-hidden="true"></div>
-      <h1>Idea<br>Box</h1>
+      <h1>Stuhfguzere</h1>
       <p class="count" id="count"></p>
       <p class="syncline" id="syncState">Sync is off</p>
       <div class="bk"><button type="button" id="syncBtn"><span class="sdot" id="sdot"></span>Sync</button><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
@@ -194,7 +196,7 @@ const sortIdeas=()=>{ideas=all.filter(x=>!x.deleted).sort((a,b)=>b.created-a.cre
 function persist(){if(!asked&&navigator.storage&&navigator.storage.persist){asked=true;navigator.storage.persist().catch(()=>{})}}
 async function store(it){
   if(idb){try{await tx('readwrite',s=>s.put(it))}catch(e){
-    setStatus(e&&e.name==='QuotaExceededError'?'This device is out of room for Idea Box. Delete some images.':'Couldn’t save. Try again.',true);throw e}}
+    setStatus(e&&e.name==='QuotaExceededError'?'This device is out of room for Stuhfguzere. Delete some images.':'Couldn’t save. Try again.',true);throw e}}
   const i=all.findIndex(x=>x.id===it.id);i<0?all.push(it):all[i]=it;
 }
 // a change made on this device: stamp it and mark it for the next sync
@@ -312,11 +314,11 @@ function nudge(){if(!idb)return;if(sbUser)return setStatus('');const lb=lastBack
 $('#exp').onclick=async()=>{
   if(!ideas.length)return toast('Nothing to back up yet');
   const out=[];for(const it of ideas){const o={id:it.id,kind:it.kind,text:it.text,tags:it.tags,created:it.created};if(it.image instanceof Blob)o.image=await toDataURL(it.image);out.push(o)}
-  const name='idea-box-backup-'+today()+'.json';
+  const name='stuhfguzere-backup-'+today()+'.json';
   const blob=new Blob([JSON.stringify({app:'idea-box',version:1,exported:Date.now(),ideas:out})],{type:'application/json'});
   let done=false;
   try{const f=new File([blob],name,{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Idea Box backup'});done=true}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Stuhfguzere backup'});done=true}}
   catch(e){if(e.name==='AbortError')return}
   if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
   try{localStorage.setItem('ideaBoxBackup',String(Date.now()))}catch(e){}
@@ -324,8 +326,8 @@ $('#exp').onclick=async()=>{
 };
 $('#impB').onclick=()=>$('#impF').click();
 $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let data;try{data=JSON.parse(await f.text())}catch(_){return toast('That file isn’t an Idea Box backup')}
-  if(!data||!Array.isArray(data.ideas))return toast('That file isn’t an Idea Box backup');
+  let data;try{data=JSON.parse(await f.text())}catch(_){return toast('That file isn’t a Stuhfguzere backup')}
+  if(!data||!Array.isArray(data.ideas))return toast('That file isn’t a Stuhfguzere backup');
   let n=0;
   for(const r of data.ideas){
     if(!r||typeof r.id!=='string'||!r.id)continue;
@@ -427,7 +429,7 @@ $('#syncForm').addEventListener('click',async e=>{const id=e.target.id;if(!['sIn
 render();drawCTags();
 ready=(async()=>{
   try{if(!window.indexedDB)throw 0;idb=await openDB();all=(await tx('readonly',s=>s.getAll()))||[];sortIdeas();render();nudge()}
-  catch(e){idb=null;setStatus('This browser won’t let Idea Box save (private browsing?). Ideas last only until you close the page.',true)}
+  catch(e){idb=null;setStatus('This browser won’t let Stuhfguzere save (private browsing?). Ideas last only until you close the page.',true)}
 })();
 (async()=>{const c=getCfg();if(!c)return showSync();try{await connect(c)}catch(_){}showSync();if(sbUser)scheduleSync(800)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

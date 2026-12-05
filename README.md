@@ -1,4 +1,4 @@
-# Idea Box
+# Stuhfguzere
 
 A private place for quick ideas: type a thought or add an image, tag it, then filter and search. Ideas are saved on each device first, so the app works offline. Turn on **Sync** to keep your laptop and iPhone in step through a free Supabase project.
 
@@ -38,9 +38,9 @@ Go to **Authentication → URL Configuration** and set **Site URL** to `https://
 
 ### 4. Connect your first device
 
-1. In Idea Box, tap **Sync** and paste the project URL and key.
+1. In Stuhfguzere, tap **Sync** and paste the project URL and key.
 2. Enter your email and a password, then tap **Create account**.
-3. Open the confirmation email, tap the link, then come back to Idea Box and tap **Sign in**.
+3. Open the confirmation email, tap the link, then come back to Stuhfguzere and tap **Sign in**.
 
 Everything already on that device uploads in the background.
 

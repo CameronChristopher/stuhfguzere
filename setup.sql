@@ -1,4 +1,4 @@
--- Idea Box: one-time Supabase setup.
+-- Stuhfguzere: one-time Supabase setup.
 -- Paste all of this into Supabase → SQL Editor → New query, then click Run.
 -- Every idea and image is locked to the account that created it (row level security).
 
