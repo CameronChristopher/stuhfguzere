@@ -61,7 +61,7 @@ h1{position:relative;margin:0;font:800 clamp(64px,11vw,132px)/.86 "Inter Tight",
 .status{grid-column:1/-1;margin:16px 0 0;font-size:14px;font-weight:500}
 .status.warn{color:light-dark(var(--mar),var(--yel));font-weight:700}
 .status:empty{display:none}
-@media(max-width:760px){.ttl,.comp{grid-column:1/-1}.comp{margin-top:20px}.bk{position:absolute;right:0;bottom:8px;padding:0}.sun{top:0}}
+@media(max-width:760px){.ttl,.comp{grid-column:1/-1}.comp{margin-top:20px}.bk{flex-wrap:wrap;padding-top:16px}.sun{top:0}}
 </style>
 <header class="top">
   <div class="g">
@@ -69,7 +69,8 @@ h1{position:relative;margin:0;font:800 clamp(64px,11vw,132px)/.86 "Inter Tight",
       <div class="sun" aria-hidden="true"></div>
       <h1>Idea<br>Box</h1>
       <p class="count" id="count"></p>
-      <div class="bk"><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
+      <p class="syncline" id="syncState">Sync is off</p>
+      <div class="bk"><button type="button" id="syncBtn"><span class="sdot" id="sdot"></span>Sync</button><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
       <input type="file" id="impF" accept=".json,application/json" class="sr" aria-label="Restore from backup file"></div>
     </div>
     <form class="comp" id="comp">
@@ -146,6 +147,22 @@ h1{position:relative;margin:0;font:800 clamp(64px,11vw,132px)/.86 "Inter Tight",
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;z-index:9;white-space:nowrap}
 .toast button{min-height:36px;color:var(--yel);border-color:var(--yel)}
 </style>
+<style>
+.syncline{position:relative;margin:10px 0 0;font-size:14px;font-weight:500}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:7px;vertical-align:1px}
+.sdot.on{background:var(--grn)}.sdot.busy{background:var(--yel)}.sdot.err{background:var(--red)}
+dialog{border:0;border-top:10px solid var(--grn);padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(20 20 20/.55)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h2{margin:0;font:800 34px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
+.dlg p{margin:0}
+.dlg label{display:grid;gap:4px;font:700 14px "Inter Tight",Inter,sans-serif}
+.dlg input{min-height:44px;border:0;border-bottom:2px solid var(--ink);background:transparent;font:16px Inter,system-ui,sans-serif;padding:0 2px;outline:none}
+.dlg .msg{font-size:14px;font-weight:600;color:light-dark(var(--mar),var(--yel))}
+.dlg .msg:empty{display:none}
+.dlg small{color:var(--mut)}
+</style>
+<dialog id="syncDlg"><form method="dialog" class="dlg" id="syncForm"></form></dialog>
 <div id="toast"></div>
 
 <script>
@@ -159,6 +176,7 @@ const normTag=t=>t.trim().toLowerCase().replace(/^#/,'').replace(/\s+/g,' ').sli
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 let ideas=[];
+let scheduleSync=()=>{},ready=Promise.resolve();
 const st={tag:null,q:'',kind:'all',shown:60};
 let cTags=[],cImg=null,editing=null;
 
@@ -171,14 +189,23 @@ const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('idea-box',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('ideas',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction('ideas',mode);const req=fn(t.objectStore('ideas'));
   t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
-const sortIdeas=()=>ideas.sort((a,b)=>b.created-a.created);
+let all=[];
+const sortIdeas=()=>{ideas=all.filter(x=>!x.deleted).sort((a,b)=>b.created-a.created)};
 function persist(){if(!asked&&navigator.storage&&navigator.storage.persist){asked=true;navigator.storage.persist().catch(()=>{})}}
-async function put(item){
-  if(idb){try{await tx('readwrite',s=>s.put(item))}catch(e){
-    setStatus(e&&e.name==='QuotaExceededError'?'This device is out of room for Idea Box. Back up, then delete some images.':'Couldn’t save. Try again.',true);throw e}}
-  const i=ideas.findIndex(x=>x.id===item.id);i<0?ideas.push(item):ideas[i]=item;sortIdeas();persist();render();
+async function store(it){
+  if(idb){try{await tx('readwrite',s=>s.put(it))}catch(e){
+    setStatus(e&&e.name==='QuotaExceededError'?'This device is out of room for Idea Box. Delete some images.':'Couldn’t save. Try again.',true);throw e}}
+  const i=all.findIndex(x=>x.id===it.id);i<0?all.push(it):all[i]=it;
 }
-async function del(id){if(idb)await tx('readwrite',s=>s.delete(id));ideas=ideas.filter(x=>x.id!==id);render()}
+// a change made on this device: stamp it and mark it for the next sync
+async function put(item){
+  const it={...item,updated:Date.now(),dirty:true,deleted:false};
+  if(it.image&&(!it.image_path||it.imgDirty))it.imgDirty=true;
+  await store(it);sortIdeas();persist();render();scheduleSync();
+}
+async function del(id){const it=all.find(x=>x.id===id);if(!it)return;
+  await store({id,deleted:true,dirty:true,updated:Date.now(),created:it.created,kind:it.kind,text:'',tags:[],image_path:it.image_path||null});
+  sortIdeas();render();scheduleSync()}
 
 async function shrink(file){
   const bmp=await createImageBitmap(file);const m=1600,r=Math.min(1,m/Math.max(bmp.width,bmp.height));
@@ -273,18 +300,18 @@ $('#grid').addEventListener('click',async e=>{
   if(a.dataset.a==='edit'){editing=id;render();$('#eT').focus()}
   else if(a.dataset.a==='cancel'){editing=null;render()}
   else if(a.dataset.a==='saveEd'){const n={...it,text:$('#eT').value.trim(),tags:[...new Set($('#eG').value.split(',').map(normTag).filter(Boolean))]};editing=null;try{await put(n)}catch(_){};render()}
-  else if(a.dataset.a==='del'){try{await del(id);toast('Idea deleted',()=>put(it))}catch(_){setStatus('Couldn’t delete. Try again.',true)}}
+  else if(a.dataset.a==='del'){try{await del(id);toast('Idea deleted',()=>put({...it,imgDirty:!!it.image}))}catch(_){setStatus('Couldn’t delete. Try again.',true)}}
 });
 
 /* ---------- backup & restore ---------- */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const toDataURL=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>j(f.error);f.readAsDataURL(b)});
 function lastBackup(){try{return+localStorage.getItem('ideaBoxBackup')||0}catch(e){return 0}}
-function nudge(){if(!idb)return;const lb=lastBackup();
-  if(ideas.length&&Date.now()-lb>30*864e5)setStatus(lb?'Last backup was '+fmt(lb)+'. Ideas live only on this device, so back up now and then.':'Ideas live only on this device. Tap Back up now and then to keep a copy.');else setStatus('')}
+function nudge(){if(!idb)return;if(sbUser)return setStatus('');const lb=lastBackup();
+  if(ideas.length&&Date.now()-lb>30*864e5)setStatus(lb?'Last backup was '+fmt(lb)+'. Ideas live only on this device, so back up now and then.':'Ideas live only on this device. Turn on Sync, or tap Back up now and then.');else setStatus('')}
 $('#exp').onclick=async()=>{
   if(!ideas.length)return toast('Nothing to back up yet');
-  const out=[];for(const it of ideas){const o={...it};if(it.image instanceof Blob)o.image=await toDataURL(it.image);out.push(o)}
+  const out=[];for(const it of ideas){const o={id:it.id,kind:it.kind,text:it.text,tags:it.tags,created:it.created};if(it.image instanceof Blob)o.image=await toDataURL(it.image);out.push(o)}
   const name='idea-box-backup-'+today()+'.json';
   const blob=new Blob([JSON.stringify({app:'idea-box',version:1,exported:Date.now(),ideas:out})],{type:'application/json'});
   let done=false;
@@ -311,12 +338,98 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   toast('Restored '+n+' idea'+(n===1?'':'s'));
 };
 
+/* ---------- sync (Supabase) ---------- */
+const SBJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+const BUCKET='idea-images';
+let sb=null,sbUser=null,syncing=false,again=false,lastSync=0,syncErr='';
+const getCfg=()=>{try{return JSON.parse(localStorage.getItem('ideaBoxSync')||'null')}catch(e){return null}};
+const setCfg=c=>{try{c?localStorage.setItem('ideaBoxSync',JSON.stringify(c)):localStorage.removeItem('ideaBoxSync')}catch(e){}};
+const loadLib=()=>window.supabase?Promise.resolve():new Promise((res,rej)=>{const t=document.createElement('script');t.src=SBJS;t.onload=res;t.onerror=()=>rej(new Error('Couldn’t load the sync library. Check your connection.'));document.head.append(t)});
+async function connect(c){await loadLib();sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ideaBoxAuth'}});
+  const {data}=await sb.auth.getSession();sbUser=data.session?data.session.user:null}
+function showSync(){const d=$('#sdot'),l=$('#syncState');d.className='sdot';
+  if(!sbUser){l.textContent=getCfg()?'Sync: signed out':'Sync is off';return}
+  if(syncing){d.classList.add('busy');l.textContent='Syncing…';return}
+  if(syncErr){d.classList.add('err');l.textContent=syncErr;return}
+  d.classList.add('on');l.textContent=lastSync?'Synced '+new Date(lastSync).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Sync is on'}
+const errMsg=e=>(e&&e.message)||String(e||'error');
+async function sync(){
+  await ready;if(!sb||!sbUser)return;
+  if(!navigator.onLine){syncErr='Offline — will sync later';return showSync()}
+  if(syncing){again=true;return}
+  syncing=true;syncErr='';showSync();let changed=false;
+  try{
+    // 1. push this device's changes
+    for(const it of all.filter(x=>x.dirty)){
+      const row={id:it.id,text:it.text||'',tags:it.tags||[],kind:it.kind||'text',created:it.created,updated:it.updated,deleted:!!it.deleted,image_path:null};
+      if(it.deleted){if(it.image_path)await sb.storage.from(BUCKET).remove([it.image_path])}
+      else if(it.image){row.image_path=it.image_path||null;
+        if(it.imgDirty||!row.image_path){const path=sbUser.id+'/'+it.id+'.jpg';
+          const {error}=await sb.storage.from(BUCKET).upload(path,it.image,{upsert:true,contentType:it.image.type||'image/jpeg'});if(error)throw error;row.image_path=path}}
+      const {error}=await sb.from('ideas').upsert(row);if(error)throw error;
+      const cur=all.find(x=>x.id===it.id);
+      if(cur&&cur.updated===it.updated){await store({...cur,dirty:false,imgDirty:false,image_path:row.image_path})}
+    }
+    // 2. pull everything newer than this device's copy
+    const {data,error}=await sb.from('ideas').select('id,text,tags,kind,image_path,created,updated,deleted');if(error)throw error;
+    for(const r of data||[]){
+      const loc=all.find(x=>x.id===r.id);const ru=Number(r.updated);
+      if(loc&&(loc.dirty||loc.updated>=ru))continue;
+      const it={id:r.id,text:r.text||'',tags:r.tags||[],kind:r.kind||'text',created:Number(r.created),updated:ru,deleted:!!r.deleted,image_path:r.image_path||null,dirty:false};
+      if(!it.deleted&&it.image_path){
+        if(loc&&loc.image&&loc.image_path===it.image_path)it.image=loc.image;
+        else{const {data:blob,error:e2}=await sb.storage.from(BUCKET).download(it.image_path);if(!e2&&blob)it.image=blob}}
+      await store(it);changed=true;
+    }
+    lastSync=Date.now();
+  }catch(e){const m=errMsg(e);
+    syncErr=/jwt|token|auth/i.test(m)?'Sync: please sign in again':/fetch|network/i.test(m)?'Can’t reach Supabase — project may be paused':'Sync problem: '+m.slice(0,80)}
+  finally{syncing=false;if(changed){sortIdeas();if(!editing)render()}showSync();nudge();
+    if(again){again=false;setTimeout(sync,400)}}
+}
+let syncT;scheduleSync=(d=1500)=>{clearTimeout(syncT);syncT=setTimeout(sync,d)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync(300)});
+addEventListener('online',()=>scheduleSync(300));
+setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+
+function drawDlg(msg){const c=getCfg()||{},f=$('#syncForm');
+  if(sbUser){f.innerHTML=`<h2>Sync</h2><p>Signed in as <b>${esc(sbUser.email||'you')}</b>.</p>
+    <p>${lastSync?'Last synced '+esc(new Date(lastSync).toLocaleString())+'.':'Not synced yet on this device.'} Changes sync by themselves when the app is open.</p>
+    <p class="msg" id="sMsg">${esc(msg||syncErr||'')}</p>
+    <div class="row"><button type="button" class="pri" id="sNow">Sync now</button><button type="button" id="sOut">Sign out</button><button value="close">Close</button></div>`;return}
+  f.innerHTML=`<h2>Sync</h2><p>Connect your free Supabase project to keep your laptop and iPhone in step. Setup steps are in the README.</p>
+    <label>Project URL<input id="sUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx.supabase.co" value="${esc(c.url||'')}"></label>
+    <label>Publishable (anon) key<input id="sKey" autocomplete="off" spellcheck="false" value="${esc(c.key||'')}"></label>
+    <label>Email<input id="sEmail" type="email" autocomplete="username" value="${esc(c.email||'')}"></label>
+    <label>Password<input id="sPw" type="password" autocomplete="current-password"></label>
+    <p class="msg" id="sMsg">${esc(msg||'')}</p>
+    <div class="row"><button type="button" class="pri" id="sIn">Sign in</button><button type="button" id="sUp">Create account</button><button value="close">Close</button></div>
+    <small>Create the account once, on your first device. Everywhere else, just sign in.</small>`}
+$('#syncBtn').onclick=()=>{drawDlg();$('#syncDlg').showModal()};
+$('#syncForm').addEventListener('click',async e=>{const id=e.target.id;if(!['sIn','sUp','sNow','sOut'].includes(id))return;
+  const say=m=>{const n=$('#sMsg');if(n)n.textContent=m};
+  if(id==='sNow'){say('Syncing…');await sync();return drawDlg(syncErr||'All caught up.')}
+  if(id==='sOut'){try{await sb.auth.signOut()}catch(_){}sbUser=null;showSync();nudge();return drawDlg('Signed out. Ideas stay on this device.')}
+  const url=$('#sUrl').value.trim().replace(/\/+$/,''),key=$('#sKey').value.trim(),email=$('#sEmail').value.trim(),pw=$('#sPw').value;
+  if(!/^https:\/\/[^\s/]+$/.test(url))return say('The project URL looks like https://xxxx.supabase.co');
+  if(!key)return say('Paste the publishable (anon) key from Project Settings → API Keys.');
+  if(!email||pw.length<6)return say('Enter your email and a password of at least 6 characters.');
+  e.target.disabled=true;say(id==='sIn'?'Signing in…':'Creating account…');
+  try{setCfg({url,key,email});await connect({url,key});
+    const r=id==='sIn'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
+    if(r.error)throw r.error;
+    if(!r.data.session){e.target.disabled=false;return say('Check your email and tap the confirmation link, then come back here and Sign in.')}
+    sbUser=r.data.user;$('#syncDlg').close();toast('Sync is on');sync();
+  }catch(err){e.target.disabled=false;say(errMsg(err))}
+});
+
 /* ---------- start ---------- */
 render();drawCTags();
-(async()=>{
-  try{if(!window.indexedDB)throw 0;idb=await openDB();ideas=(await tx('readonly',s=>s.getAll()))||[];sortIdeas();render();nudge()}
+ready=(async()=>{
+  try{if(!window.indexedDB)throw 0;idb=await openDB();all=(await tx('readonly',s=>s.getAll()))||[];sortIdeas();render();nudge()}
   catch(e){idb=null;setStatus('This browser won’t let Idea Box save (private browsing?). Ideas last only until you close the page.',true)}
 })();
+(async()=>{const c=getCfg();if(!c)return showSync();try{await connect(c)}catch(_){}showSync();if(sbUser)scheduleSync(800)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
