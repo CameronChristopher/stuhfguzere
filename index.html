@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Idea Box</title>
+<meta name="description" content="A private place for quick ideas, tagged.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ideas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe14d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1a10" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, personal, a little loud — a place you toss things into.
+   IDEA: a highlighter-yellow index-card box; every idea is a card, every tag a coloured tab.
+   PICTURE: the composer card itself, big at the top, then the wall of cards.
+   COLOUR and TYPE: highlighter yellow field, paper-white cards, ink black, hot pink accent; Archivo throughout.
+   LAYOUT: yellow band (title, composer, tag rail) then a paper band with a masonry board. */
+:root{color-scheme:light dark;--hi:light-dark(#ffe14d,#1c1a10);--bg:light-dark(#fffbe6,#12110b);--card:light-dark(#fff,#24221a);--ink:light-dark(#16150f,#f4f0dc);--mut:light-dark(#6a6550,#a9a38a);--line:light-dark(#e9e1b8,#3a372a);--acc:light-dark(#e8155f,#ff5c93);--l:85%;--s:80%;--d:light-dark(0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px,env(safe-area-inset-right))}
+.top{padding-top:calc(clamp(24px,4vw,52px) + env(safe-area-inset-top))}
+main.band{padding-bottom:calc(clamp(24px,4vw,52px) + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--ink);color:var(--hi);border-color:var(--ink)}
+.ghost{border-color:transparent;background:transparent}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:light-dark(hsl(var(--h) 90% 86%),hsl(var(--h) 35% 26%));color:light-dark(hsl(var(--h) 60% 20%),hsl(var(--h) 80% 86%));border:0;min-height:0;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--hi)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto 20px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--mut)}
+.comp{max-width:1240px;margin:0 auto;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:16px;display:grid;gap:12px}
+.comp textarea{width:100%;min-height:110px;resize:vertical;border:0;background:transparent;font-size:19px;line-height:1.45;outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tagbox{flex:1 1 260px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:6px 8px;min-height:44px}
+.tagbox input{flex:1 1 120px;border:0;background:transparent;font-size:16px;outline:none;min-height:30px}
+.chip .x{all:unset;cursor:pointer;padding:0 2px;font-weight:800}
+.prev{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
+.prev img{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:4px;right:4px;min-height:28px;padding:0 8px;font-size:13px}
+.drop{outline:3px dashed var(--acc);outline-offset:4px}
+.status{max-width:1240px;margin:14px auto 0;font-size:14px;color:var(--mut)}
+.status.warn{color:var(--acc);font-weight:600}
+.rail{max-width:1240px;margin:22px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.rail button{flex:none;min-height:40px;border-radius:999px;padding:0 14px;font-size:14px;background:transparent}
+.rail button[aria-pressed=true]{background:var(--ink);color:var(--hi)}
+.rail .n{opacity:.6;margin-left:4px;font-weight:400}
+</style>
+<header class="band top">
+  <div class="head">
+    <div><h1>Idea Box</h1><p class="sub" id="count">Toss in a thought or a picture.</p></div>
+    <div class="row"><button type="button" id="exp">Back up</button><button type="button" id="impB">Restore</button>
+    <input type="file" id="impF" accept=".json,application/json" class="sr" aria-label="Restore from backup file"></div>
+  </div>
+  <form class="comp" id="comp">
+    <label for="txt" class="sr">New idea</label>
+    <textarea id="txt" placeholder="What's the idea? Type, paste a link, or drop in an image…"></textarea>
+    <div class="row">
+      <div class="tagbox" id="ctags"><input id="ctagIn" list="tagList" placeholder="Add tags — Enter or comma" aria-label="Tags"></div>
+      <input type="file" id="file" accept="image/*" class="sr">
+      <button type="button" id="pick">Add image</button>
+      <button class="pri" id="saveBtn">Save idea</button>
+    </div>
+    <div id="cprev"></div>
+  </form>
+  <p class="status" id="status" role="status"></p>
+  <nav class="rail" id="rail" aria-label="Filter by tag"></nav>
+  <datalist id="tagList"></datalist>
+</header>
+
+<style>
+.board{max-width:1240px;margin:0 auto}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:center}
+.tools input{flex:1 1 220px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--card);font-size:14px;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{columns:270px;column-gap:16px}
+.card{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;background:var(--line)}
+.cb{padding:12px 14px;display:grid;gap:8px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.when{font-size:13px;color:var(--mut);margin-right:auto}
+.acts{display:flex;gap:4px}
+.acts button{min-height:34px;font-size:13px;padding:0 10px;border-color:var(--line)}
+.ed textarea,.ed input{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px;font-size:16px}
+.empty{text-align:center;padding:48px 16px;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+.more{display:block;margin:8px auto 0}.more[hidden]{display:none}
+</style>
+<main class="band">
+  <div class="board">
+    <div class="tools">
+      <label for="q" class="sr">Search</label>
+      <input id="q" type="search" placeholder="Search ideas and tags…">
+      <div class="seg" id="kinds" role="group" aria-label="Kind">
+        <button data-k="all" aria-pressed="true">All</button><button data-k="text">Notes</button><button data-k="image">Images</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" hidden>Show more</button>
+  </div>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;z-index:9}
+.toast button{min-height:36px;background:transparent;color:var(--hi);border-color:var(--hi)}
+</style>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
+const chip=(t,x)=>`<span class="chip" style="--h:${hue(t)}">${esc(t)}${x?`<button type="button" class="x" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">×</button>`:''}</span>`;
+const normTag=t=>t.trim().toLowerCase().replace(/^#/,'').replace(/\s+/g,' ').slice(0,40);
+const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let ideas=[];
+const st={tag:null,q:'',kind:'all',shown:60};
+let cTags=[],cImg=null,editing=null;
+
+function setStatus(m,warn){const s=$('#status');s.textContent=m;s.className='status'+(warn?' warn':'')}
+function fmt(ms){const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
+
+/* ---------- storage (IndexedDB, on this device) ---------- */
+let idb=null,asked=false;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('idea-box',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('ideas',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction('ideas',mode);const req=fn(t.objectStore('ideas'));
+  t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const sortIdeas=()=>ideas.sort((a,b)=>b.created-a.created);
+function persist(){if(!asked&&navigator.storage&&navigator.storage.persist){asked=true;navigator.storage.persist().catch(()=>{})}}
+async function put(item){
+  if(idb){try{await tx('readwrite',s=>s.put(item))}catch(e){
+    setStatus(e&&e.name==='QuotaExceededError'?'This device is out of room for Idea Box. Back up, then delete some images.':'Couldn’t save. Try again.',true);throw e}}
+  const i=ideas.findIndex(x=>x.id===item.id);i<0?ideas.push(item):ideas[i]=item;sortIdeas();persist();render();
+}
+async function del(id){if(idb)await tx('readwrite',s=>s.delete(id));ideas=ideas.filter(x=>x.id!==id);render()}
+
+async function shrink(file){
+  const bmp=await createImageBitmap(file);const m=1600,r=Math.min(1,m/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*r);c.height=Math.round(bmp.height*r);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(res=>c.toBlob(res,'image/jpeg',.85));
+}
+async function storeImage(file){try{return{image:await shrink(file)}}catch(e){return{image:file}}}
+const urls=new Map();
+function imgSrc(it){if(!(it.image instanceof Blob))return'';let u=urls.get(it.id);
+  if(!u||u.b!==it.image){if(u)URL.revokeObjectURL(u.u);u={b:it.image,u:URL.createObjectURL(it.image)};urls.set(it.id,u)}return u.u}
+
+/* ---------- composer ---------- */
+function drawCTags(){$('#ctags').querySelectorAll('.chip').forEach(n=>n.remove());$('#ctagIn').insertAdjacentHTML('beforebegin',cTags.map(t=>chip(t,1)).join(''))}
+function addCTag(raw){raw.split(',').map(normTag).filter(Boolean).forEach(t=>{if(!cTags.includes(t))cTags.push(t)});drawCTags()}
+$('#ctagIn').addEventListener('keydown',e=>{const v=e.target.value;
+  if((e.key==='Enter'||e.key===',')&&v.trim()){e.preventDefault();addCTag(v);e.target.value=''}
+  else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))submit();
+  else if(e.key==='Enter')e.preventDefault();
+  else if(e.key==='Backspace'&&!v&&cTags.length){cTags.pop();drawCTags()}});
+$('#ctagIn').addEventListener('change',e=>{if(e.target.value.trim()){addCTag(e.target.value);e.target.value=''}});
+$('#ctags').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r){cTags=cTags.filter(t=>t!==r);drawCTags()}});
+function setCImg(f){cImg=f;$('#cprev').innerHTML=f?`<div class="prev"><img alt="Attached image" src="${URL.createObjectURL(f)}"><button type="button" id="rmImg">Remove</button></div>`:''}
+$('#cprev').addEventListener('click',e=>{if(e.target.id==='rmImg')setCImg(null)});
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{if(e.target.files[0])setCImg(e.target.files[0]);e.target.value=''};
+$('#txt').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();setCImg(f)}});
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();submit()}});
+const comp=$('#comp');
+comp.addEventListener('dragover',e=>{e.preventDefault();comp.classList.add('drop')});
+comp.addEventListener('dragleave',()=>comp.classList.remove('drop'));
+comp.addEventListener('drop',e=>{e.preventDefault();comp.classList.remove('drop');const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f)setCImg(f)});
+comp.addEventListener('submit',e=>{e.preventDefault();submit()});
+
+async function submit(){
+  const pending=$('#ctagIn').value;if(pending.trim()){addCTag(pending);$('#ctagIn').value=''}
+  const text=$('#txt').value.trim();if(!text&&!cImg)return $('#txt').focus();
+  const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const item={id:newId(),kind:cImg?'image':'text',text,tags:[...cTags],created:Date.now()};
+    if(cImg)Object.assign(item,await storeImage(cImg));
+    await put(item);
+    $('#txt').value='';cTags=[];drawCTags();setCImg(null);$('#txt').focus();
+  }catch(e){}finally{btn.disabled=false;btn.textContent='Save idea'}
+}
+
+/* ---------- board ---------- */
+function filtered(){const q=st.q.toLowerCase();return ideas.filter(it=>
+  (st.kind==='all'||it.kind===st.kind)&&
+  (st.tag===null||(st.tag===''?!(it.tags||[]).length:(it.tags||[]).includes(st.tag)))&&
+  (!q||[it.text,...(it.tags||[])].join(' ').toLowerCase().includes(q)))}
+function render(){
+  const counts={};let untagged=0;ideas.forEach(it=>{(it.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1);if(!(it.tags||[]).length)untagged++});
+  const tags=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
+  if(st.tag&&!counts[st.tag])st.tag=null;
+  $('#count').textContent=ideas.length?`${ideas.length} idea${ideas.length>1?'s':''} across ${tags.length} tag${tags.length===1?'':'s'}`:'Toss in a thought or a picture.';
+  $('#tagList').innerHTML=tags.map(t=>`<option value="${esc(t)}">`).join('');
+  $('#rail').innerHTML=`<button data-t="*" aria-pressed="${st.tag===null}">All<span class="n">${ideas.length}</span></button>`+
+    tags.map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.tag===t}"><span class="chip" style="--h:${hue(t)}">${esc(t)}</span><span class="n">${counts[t]}</span></button>`).join('')+
+    (untagged?`<button data-t="" aria-pressed="${st.tag===''}">Untagged<span class="n">${untagged}</span></button>`:'');
+  const list=filtered();
+  $('#grid').innerHTML=list.length?list.slice(0,st.shown).map(card).join(''):
+    `<div class="empty"><b>${ideas.length?'Nothing matches':'Your box is empty'}</b>${ideas.length?'Try another tag or search.':'Write your first idea above.'}</div>`;
+  $('#grid').style.columns=list.length?'':'auto';
+  $('#more').hidden=list.length<=st.shown;
+}
+function card(it){
+  const tags=(it.tags||[]).map(t=>`<button type="button" class="chip" style="--h:${hue(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  if(editing===it.id)return `<article class="card ed" data-id="${esc(it.id)}"><div class="cb">
+    <label class="sr" for="eT">Text</label><textarea id="eT" rows="4">${esc(it.text)}</textarea>
+    <label class="sr" for="eG">Tags</label><input id="eG" list="tagList" value="${esc((it.tags||[]).join(', '))}" placeholder="tags, comma separated">
+    <div class="acts"><button class="pri" data-a="saveEd">Save</button><button data-a="cancel">Cancel</button></div></div></article>`;
+  const src=it.kind==='image'?imgSrc(it):'';
+  return `<article class="card" data-id="${esc(it.id)}">${src?`<img src="${esc(src)}" alt="${esc(it.text||'Saved image')}" loading="lazy">`:''}
+   <div class="cb">${it.text?`<p class="txt">${esc(it.text)}</p>`:''}
+   <div class="meta">${tags}</div>
+   <div class="meta"><span class="when">${fmt(it.created)}</span>
+   <span class="acts"><button data-a="edit">Edit</button><button data-a="del">Delete</button></span></div></div></article>`;
+}
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;st.tag=b.dataset.t==='*'?null:b.dataset.t;st.shown=60;render()});
+$('#kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.kind=b.dataset.k;st.shown=60;
+  $('#kinds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;st.shown=60;render()});
+$('#more').onclick=()=>{st.shown+=60;render()};
+let toastT;
+function toast(msg,undo){clearTimeout(toastT);$('#toast').innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}</div>`;
+  if(undo)$('#undo').onclick=()=>{undo();$('#toast').innerHTML=''};toastT=setTimeout(()=>$('#toast').innerHTML='',6000)}
+$('#grid').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-t]');if(t){st.tag=t.dataset.t;render();window.scrollTo({top:0});return}
+  const a=e.target.closest('[data-a]');if(!a)return;const id=a.closest('.card').dataset.id;const it=ideas.find(x=>x.id===id);if(!it)return;
+  if(a.dataset.a==='edit'){editing=id;render();$('#eT').focus()}
+  else if(a.dataset.a==='cancel'){editing=null;render()}
+  else if(a.dataset.a==='saveEd'){const n={...it,text:$('#eT').value.trim(),tags:[...new Set($('#eG').value.split(',').map(normTag).filter(Boolean))]};editing=null;try{await put(n)}catch(_){};render()}
+  else if(a.dataset.a==='del'){try{await del(id);toast('Idea deleted',()=>put(it))}catch(_){setStatus('Couldn’t delete. Try again.',true)}}
+});
+
+/* ---------- backup & restore ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const toDataURL=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>j(f.error);f.readAsDataURL(b)});
+function lastBackup(){try{return+localStorage.getItem('ideaBoxBackup')||0}catch(e){return 0}}
+function nudge(){if(!idb)return;const lb=lastBackup();
+  if(ideas.length&&Date.now()-lb>30*864e5)setStatus(lb?'Last backup was '+fmt(lb)+'. Ideas live only on this device, so back up now and then.':'Ideas live only on this device. Tap Back up now and then to keep a copy.');else setStatus('')}
+$('#exp').onclick=async()=>{
+  if(!ideas.length)return toast('Nothing to back up yet');
+  const out=[];for(const it of ideas){const o={...it};if(it.image instanceof Blob)o.image=await toDataURL(it.image);out.push(o)}
+  const name='idea-box-backup-'+today()+'.json';
+  const blob=new Blob([JSON.stringify({app:'idea-box',version:1,exported:Date.now(),ideas:out})],{type:'application/json'});
+  let done=false;
+  try{const f=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Idea Box backup'});done=true}}
+  catch(e){if(e.name==='AbortError')return}
+  if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+  try{localStorage.setItem('ideaBoxBackup',String(Date.now()))}catch(e){}
+  nudge();toast('Backed up '+ideas.length+' idea'+(ideas.length>1?'s':''));
+};
+$('#impB').onclick=()=>$('#impF').click();
+$('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(_){return toast('That file isn’t an Idea Box backup')}
+  if(!data||!Array.isArray(data.ideas))return toast('That file isn’t an Idea Box backup');
+  let n=0;
+  for(const r of data.ideas){
+    if(!r||typeof r.id!=='string'||!r.id)continue;
+    const it={id:r.id.slice(0,80),kind:r.kind==='image'?'image':'text',text:typeof r.text==='string'?r.text:'',
+      tags:Array.isArray(r.tags)?[...new Set(r.tags.filter(t=>typeof t==='string').map(normTag).filter(Boolean))]:[],
+      created:typeof r.created==='number'?r.created:Date.now()};
+    if(typeof r.image==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,/.test(r.image)){try{it.image=await (await fetch(r.image)).blob()}catch(_){}}
+    try{await put(it);n++}catch(_){break}
+  }
+  toast('Restored '+n+' idea'+(n===1?'':'s'));
+};
+
+/* ---------- start ---------- */
+render();drawCTags();
+(async()=>{
+  try{if(!window.indexedDB)throw 0;idb=await openDB();ideas=(await tx('readonly',s=>s.getAll()))||[];sortIdeas();render();nudge()}
+  catch(e){idb=null;setStatus('This browser won’t let Idea Box save (private browsing?). Ideas last only until you close the page.',true)}
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
